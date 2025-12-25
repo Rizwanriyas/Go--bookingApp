@@ -10,7 +10,7 @@ import (
 var DB *gorm.DB
 
 func ConnectDB() {
-	dsn := "host=localhost user=postgres password=rizwan dbname=bookingdb port=5432 sslmode=disable"
+	dsn := "host=localhost user=bookinguser password=bookingpass dbname=bookingdb port=5432 sslmode=disable"
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {

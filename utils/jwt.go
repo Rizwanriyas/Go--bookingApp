@@ -10,10 +10,14 @@ import (
 var JwtSecret = []byte("mysecretkey")
 
 // GenerateToken generates JWT token for a user
-func GenerateToken(userID uint) (string, error) {
+// utils/jwt.go
+
+// Add 'role string' to the parameters
+func GenerateToken(userID uint, role string) (string, error) {
 	claims := jwt.MapClaims{
 		"user_id": userID,
-		"exp":     time.Now().Add(time.Hour * 72).Unix(), // token expires in 72 hours
+		"role":    role, // 2. Use the 'role' variable passed into the function
+		"exp":     time.Now().Add(time.Hour * 72).Unix(),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)

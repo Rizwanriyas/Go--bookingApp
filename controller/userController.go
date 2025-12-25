@@ -71,8 +71,8 @@ func Login(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
 	}
+	token, err := utils.GenerateToken(user.ID, user.Role)
 
-	token, err := utils.GenerateToken(user.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
 		return
@@ -91,23 +91,25 @@ func Login(c *gin.Context) {
 }
 
 func GetMe(c *gin.Context) {
-	userID, exists := c.Get("user_id")
+	val, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		c.JSON(401, gin.H{"error": "Unauthorized"})
 		return
+	}
+
+	// Convert float64 (from JWT) to uint safely
+	var userID uint
+	if f, ok := val.(float64); ok {
+		userID = uint(f)
+	} else if u, ok := val.(uint); ok {
+		userID = u
 	}
 
 	var user models.User
-	if err := config.DB.First(&user, userID.(uint)).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+	if err := config.DB.First(&user, userID).Error; err != nil {
+		c.JSON(404, gin.H{"error": "User not found"})
 		return
 	}
 
-	// Return user info without password
-	c.JSON(http.StatusOK, gin.H{
-		"id":    user.ID,
-		"name":  user.Name,
-		"email": user.Email,
-		"role":  user.Role,
-	})
+	c.JSON(200, user)
 }
