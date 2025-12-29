@@ -67,6 +67,13 @@ func Login(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
 	}
+
+	// CHECK VERIFICATION HERE
+	if !user.IsVerified && user.Role != "admin" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Your account is pending admin approval"})
+		return
+	}
+
 	if !utils.CheckPasswordHash(input.Password, user.Password) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
@@ -112,4 +119,20 @@ func GetMe(c *gin.Context) {
 	}
 
 	c.JSON(200, user)
+}
+
+func ListPendingUsers(c *gin.Context) {
+	var users []models.User
+	config.DB.Where("is_verified = ? AND role = ?", false, "user").Find(&users)
+	c.JSON(http.StatusOK, gin.H{"pending_users": users})
+}
+
+// VerifyUser changes is_verified to true
+func VerifyUser(c *gin.Context) {
+	id := c.Param("id")
+	if err := config.DB.Model(&models.User{}).Where("id = ?", id).Update("is_verified", true).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify user"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "User verified successfully"})
 }

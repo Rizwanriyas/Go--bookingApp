@@ -28,6 +28,8 @@ func UserRoutes(r *gin.Engine) {
 	{
 		// This makes the full URL: http://localhost:8080/admin/resources
 		adminRoutes.POST("/resources", controller.CreateResource)
+		adminRoutes.GET("/pending-users", controller.ListPendingUsers)
+		adminRoutes.PUT("/users/:id/verify", controller.VerifyUser)
 	}
 
 	// User Group
